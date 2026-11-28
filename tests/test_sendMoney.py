@@ -4,7 +4,7 @@ import re
 import pytest
 from playwright.sync_api import expect
 from utilities.backend.backendBase import EMAIL, PASSWORD, rpc, signIn, table
-from utilities.backend.transactionApi import sendFunds
+from utilities.backend.transaction_api import sendFunds
 from utilities.consts import CURRENCY, FILE_PATH, Functions, Tables
 
 
@@ -78,7 +78,7 @@ def test_apiTransferAppearsInHistory(dashboard):
     if not recipientEmail:
         pytest.fail("Set TEST_RECIPIENT_EMAIL to a test account in .env")
 
-    recipientName = os.getenv("TEST_RECIPIENT_NAME", "shira bakshi")
+    recipientName = os.getenv("TEST_RECIPIENT_NAME", "נעמה שבת")
     amountIls = 10
     page = dashboard.page
     historyUrl = f"{FILE_PATH}history"
@@ -107,3 +107,4 @@ def test_apiTransferAppearsInHistory(dashboard):
     expect(latestTransfer).to_have_accessible_name(
         re.compile(rf"^To {re.escape(recipientName)} Sent\b.*{re.escape(amount)}$")
     )
+    print("\nTransfer response:", transaction)

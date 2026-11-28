@@ -1,7 +1,10 @@
 import pytest
-from playwright.sync_api import Page
+import os
+from playwright.sync_api import Page,expect
 from pages.historyPage import historyPage
-
+from pages.pageWallets import WalletsPage
+from pages.paymentCardPage import PaymentCard
+from pages.bankAccountsPage import BankAccounts
 from pages.dashboard import DashboardPage
 from pages.loginPage import LoginPage
 from pages.notifications import NotificationsPage
@@ -14,10 +17,10 @@ def pytest_runtest_logstart(nodeid: str) -> None:
     print(f"\n[TEST] {nodeid}", flush=True)
 
 
-@pytest.fixture(scope="session")
-def base_url(pytestconfig):
-    # Compatibility with pytest 9.2 for the pytest-playwright fallback fixture.
-    return pytestconfig.getoption("--base-url") or pytestconfig.getini("base_url") or None
+# @pytest.fixture(scope="session")
+# def base_url(pytestconfig):
+#     # Compatibility with pytest 9.2 for the pytest-playwright fallback fixture.
+#     return pytestconfig.getoption("--base-url") or pytestconfig.getini("base_url") or None
 
 
 @pytest.fixture
@@ -63,8 +66,55 @@ def notifications(authenticatedPage: Page) -> NotificationsPage:
 
 
 
+@pytest.fixture(scope="session")
+def base_url(pytestconfig):
+    return (
+        pytestconfig.getoption("--base-url")
+        or pytestconfig.getini("base_url")
+        or None
+    )
+
 @pytest.fixture
-def history(authenticatedPage: Page) -> historyPage:
+def signed_in_page(browser, browser_context_args, request):
+    context = browser.new_context(**browser_context_args)
+    request.addfinalizer(context.close)
+    page = context.new_page()
+    login = LoginPage(page)
+    login.fillEmail(os.getenv("TEST_USER_EMAIL"))
+    login.fillPassword(os.getenv("TEST_USER_PASSWORD"))
+    login.clickSignInButton()
+    expect(
+        page.get_by_role("navigation", name="Main")
+    ).to_be_visible()
+    return page
+    
+
+@pytest.fixture
+def wallets_page(signed_in_page):
+    wallets = WalletsPage(signed_in_page)
+    wallets.open()
+    return wallets
+
+@pytest.fixture
+def payment_cards_page(signed_in_page):
+    paymentCards = PaymentCard(signed_in_page)
+    paymentCards.open()
+    return paymentCards
+
+
+@pytest.fixture
+def bank_accounts_page(signed_in_page):
+    bankAccounts = BankAccounts(signed_in_page)
+    bankAccounts.open()
+    return bankAccounts
+
+
+@pytest.fixture
+def history(authenticatedPage):
+    print("[SETUP] Opening Transaction History.", flush=True)
+
     history = historyPage(authenticatedPage)
     history.open()
+
     return history
+

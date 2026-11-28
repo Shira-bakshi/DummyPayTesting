@@ -34,13 +34,33 @@ def rpc(fn, params=None):
         raise RuntimeError(f"{fn}: {r.status_code} {r.text}")
     return r.json()
 
-def table(tableName, params = None):
-    session = signIn(EMAIL, PASSWORD)
+# def table(tableName, params = None):
+#     session = signIn(EMAIL, PASSWORD)
+#     token = session.get("access_token")
+#     tableData = requests.get(
+#         f"{URL}/rest/v1/{tableName}",
+#         headers={"apikey": ANON_KEY, "Authorization": f"Bearer {token}"},
+#         params=params,
+#     )
+#     tableData.raise_for_status()
+#     return tableData
+
+
+def table(tableName, params=None, email=None, password=None):
+    session = signIn(
+        email or EMAIL,
+        password or PASSWORD
+    )
     token = session.get("access_token")
+
     tableData = requests.get(
         f"{URL}/rest/v1/{tableName}",
-        headers={"apikey": ANON_KEY, "Authorization": f"Bearer {token}"},
+        headers={
+            "apikey": ANON_KEY,
+            "Authorization": f"Bearer {token}",
+        },
         params=params,
     )
+
     tableData.raise_for_status()
     return tableData

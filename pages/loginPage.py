@@ -31,3 +31,5 @@ class LoginPage(BasePage):
         link.click()
         expect(self.page.get_by_role("button", name="Send reset link")).to_be_visible()
 
+
+

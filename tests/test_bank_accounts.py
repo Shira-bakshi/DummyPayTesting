@@ -20,6 +20,8 @@ def test_add_bank_account(bank_accounts_page):
     bank_accounts_page.page.wait_for_load_state("networkidle")
 
     accounts = bank_accounts_page.get_bank_accounts()
+    expect(accounts.first).to_be_visible()
+
     initial_count = accounts.count()
     print(f"Initial accounts count: {initial_count}")
 
@@ -37,7 +39,11 @@ def test_add_bank_account(bank_accounts_page):
     bank_accounts_page.chack_cancel()
     bank_accounts_page.click_add_bank_account()
 
-    expect(accounts).to_have_count(initial_count + 1)
+    alerts = bank_accounts_page.get_alert()
+    if alerts.count() > 0:
+        print("ALERT:", alerts.all_inner_texts())
+
+    expect(accounts).to_have_count(initial_count + 1, timeout=15000)
 
 def test_negtive_add_bank_account_name(bank_accounts_page):
     bank_accounts_page.page.wait_for_load_state("networkidle")

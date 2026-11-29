@@ -34,14 +34,15 @@ class BankAccounts(BasePage):
 
     def fill_country(self, country):
         self.page.get_by_role("combobox", name="Country").click()
-
-        self.page.get_by_role(
-        "option", name=country
-        ).click()
+        option = self.page.get_by_role("option", name=country)
+        expect(option).to_be_visible()
+        option.click()
 
     def fill_currency(self, currency):
         self.page.get_by_role("combobox", name="Currency").click()
-        self.page.get_by_role("option", name=currency).click()
+        option = self.page.get_by_role("option", name=currency)
+        expect(option).to_be_visible()
+        option.click()
 
     def fill_IBAN(self, IBAN):
         self.page.get_by_role("textbox", name="IBAN or account number").fill(IBAN)
@@ -55,8 +56,10 @@ class BankAccounts(BasePage):
         self.page.get_by_role("button", name="Cancel").click()
 
     def click_add_bank_account(self):
-        self.page.get_by_role("button", name="Add bank account").click()
-
+        btn = self.page.get_by_role("button", name="Add bank account").last
+        expect(btn).to_be_enabled()
+        btn.click()
+        
     def get_bank_accounts(self):
         return self.page.get_by_test_id("bank-account-item")
 

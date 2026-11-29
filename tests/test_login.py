@@ -1,9 +1,6 @@
 
-
 import os
-
 import pytest
-
 from pages.loginPage import LoginPage
 from playwright.sync_api import Page, expect
 
@@ -27,7 +24,8 @@ def test_loginPage(loginPage: LoginPage):
     expect(loginPage.page.get_by_role("navigation", name="Main")).to_be_visible()
     
 @pytest.mark.regression
-@pytest.mark.skip
+
+
 def test_forgotPassword(page: Page):
     loginPage = LoginPage(page)
     loginPage.clickForgotPasswordLink()

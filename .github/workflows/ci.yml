@@ -42,7 +42,13 @@ jobs:
           TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
           TEST_RECIPIENT_EMAIL: ${{ secrets.TEST_RECIPIENT_EMAIL }}
-          TEST_RECIPIENT_NAME: ${{ secrets.TEST_RECIPIENT_NAME }}        
+          TEST_RECIPIENT_NAME: ${{ secrets.TEST_RECIPIENT_NAME }}   
+          NameUser: ${{ secrets.TEST_BANK_ACCOUNT_HOLDER }}
+          BankName: ${{ secrets.TEST_BANK_NAME }}
+          Country: ${{ secrets.TEST_BANK_COUNTRY }}
+          Currency: ${{ secrets.TEST_BANK_CURRENCY }}
+          IBANNum: ${{ secrets.TEST_BANK_IBAN }} 
+          TEST_RECIPIENT_PASSWORD: ${{ secrets.TEST_RECIPIENT_PASSWORD }}    
         run:
             python -m pytest --strict-markers --html=reports/test-report.html --self-contained-html
 

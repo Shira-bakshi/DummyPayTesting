@@ -21,8 +21,8 @@ def test_add_bank_account(bank_accounts_page):
    
     # accounts = bank_accounts_page.get_bank_accounts()
     # expect(accounts.first).to_be_visible()
-    initial_count = accounts.count()
-    print(f"Initial accounts count: {initial_count}")
+    # initial_count = accounts.count()
+    # print(f"Initial accounts count: {initial_count}")
 
 
     bank_accounts_page.clickAddBankAccount()

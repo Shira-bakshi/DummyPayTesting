@@ -19,9 +19,8 @@ def test_check_header(payment_cards_page):
 
 
 def test_add_card(payment_cards_page):
-    payment_cards_page.page.wait_for_load_state("networkidle")
-
     cards = payment_cards_page.get_remove_card_buttons()
+    expect(cards).to_have_count(1)
     initial_count = cards.count()
     # print(f"Initial cards count: {initial_count} cards : {cards}")
     payment_cards_page.clickAddCard()

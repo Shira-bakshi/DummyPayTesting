@@ -1,5 +1,6 @@
 import pytest
 import os
+import re
 from playwright.sync_api import Page,expect
 from pages.historyPage import historyPage
 from pages.pageWallets import WalletsPage

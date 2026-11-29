@@ -18,27 +18,26 @@ def test_check_header(bank_accounts_page):
 
 def test_add_bank_account(bank_accounts_page):
     bank_accounts_page.page.wait_for_load_state("networkidle")
-   
-    # accounts = bank_accounts_page.get_bank_accounts()
-    # expect(accounts.first).to_be_visible()
-    # initial_count = accounts.count()
-    # print(f"Initial accounts count: {initial_count}")
 
+    accounts = bank_accounts_page.get_bank_accounts()
+    initial_count = accounts.count()
+    print(f"Initial accounts count: {initial_count}")
 
     bank_accounts_page.clickAddBankAccount()
     header = bank_accounts_page.get_add_card_dialog_header()
     expect(header).to_be_visible()
     expect(header).to_have_text("Add a simulated bank account")
+
     bank_accounts_page.fill_account_name(os.getenv("NameUser"))
     bank_accounts_page.fill_bank_name(os.getenv("BankName"))
     bank_accounts_page.fill_country(os.getenv("Country"))
     bank_accounts_page.fill_currency(os.getenv("Currency"))
     bank_accounts_page.fill_IBAN(os.getenv("IBANNum"))
+
     bank_accounts_page.chack_cancel()
     bank_accounts_page.click_add_bank_account()
-    # expect(accounts).to_have_count(initial_count + 1)
-    
 
+    expect(accounts).to_have_count(initial_count + 1)
 
 def test_negtive_add_bank_account_name(bank_accounts_page):
     bank_accounts_page.page.wait_for_load_state("networkidle")
@@ -94,13 +93,13 @@ def test_negtive_add_bank_account_iban(bank_accounts_page):
 def test_remove_account(bank_accounts_page):
     bank_accounts_page.page.wait_for_load_state("networkidle")
 
-    # accounts = bank_accounts_page.get_bank_accounts()
-    # expect(accounts.first).to_be_visible()
+    accounts = bank_accounts_page.get_bank_accounts()
+    expect(accounts.first).to_be_visible()
 
-    # initial_count = accounts.count()
+    initial_count = accounts.count()
 
     bank_accounts_page.clickRemoveAccount()
     bank_accounts_page.checkCancelRemove()
     bank_accounts_page.clickRemove()
 
-    # expect(accounts).to_have_count(initial_count - 1)
+    expect(accounts).to_have_count(initial_count - 1)

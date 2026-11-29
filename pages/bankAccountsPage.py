@@ -1,7 +1,6 @@
 from playwright.sync_api import expect, Page
-
+import re
 from pages.basePage import BasePage
-
 
 class BankAccounts(BasePage):
     def __init__(self, page: Page):
@@ -61,9 +60,11 @@ class BankAccounts(BasePage):
     def get_bank_accounts(self):
         return self.page.get_by_test_id("bank-account-item")
 
+
     def clickRemoveAccount(self):
-        button = self.page.get_by_role("button", name="Remove leumi account ••••")
-        button.first.click()
+        account = self.get_bank_accounts().first
+        button = account.get_by_role("button", name=re.compile("Remove"))
+        button.click()
 
     def clickRemove(self):
         b= self.page.get_by_role("button", name="Remove")

@@ -1,22 +1,19 @@
+"""Profile & Settings page: preferred currency and display name."""
 
-import os
 import re
 
 from playwright.sync_api import Locator, expect
 
 from pages.basePage import BasePage
-from utilities.consts import CURRENCY, FILE_PATH
-from dotenv import load_dotenv
+from utilities.consts import CURRENCY
 
 
 class SettingsPage(BasePage):
-    load_dotenv()
-    def open(self):
-        self.openPage(f"{FILE_PATH.rstrip('/')}/settings")
 
-    # def checkDetails(self):
-    #     email = self.page.get_by_role()
-    #     assert os.getenv("TEST_USER_EMAIL") == 
+    def open(self):
+        self.openPath("settings")
+
+    # ---------- Preferred currency ----------
 
     @property
     def currencyDropdown(self) -> Locator:
@@ -27,11 +24,13 @@ class SettingsPage(BasePage):
         return self.page.get_by_role("button", name="Change", exact=True)
 
     def getPreferredCurrency(self) -> CURRENCY:
+        """The currency saved in the profile (from the details card, not the dropdown)."""
         profileCurrency = self.page.locator('dt:text-is("Preferred currency") + dd')
         expect(profileCurrency).to_have_text(re.compile(r"^[A-Z]{3}\b"))
         return CURRENCY(profileCurrency.inner_text().split()[0])
 
     def selectCurrency(self, currency: CURRENCY) -> None:
+        # Option names start with the currency code, e.g. "USD — US Dollar".
         self.currencyDropdown.click()
         self.page.get_by_role("option", name=re.compile(rf"^{currency.value}\b")).click()
 
@@ -43,7 +42,10 @@ class SettingsPage(BasePage):
         expect(self.currencyChangeButton).to_be_disabled()
 
     def expectCurrencyChangeClickable(self) -> None:
+        # trial=True checks the button is clickable without clicking it (so the currency doesn't change).
         self.currencyChangeButton.click(trial=True)
+
+    # ---------- Display name ----------
 
     @property
     def displayNameField(self) -> Locator:
@@ -59,22 +61,22 @@ class SettingsPage(BasePage):
     def fillDisplayName(self, name: str) -> None:
         self.displayNameField.fill(name)
 
+    def saveDisplayName(self) -> None:
+        self.displayNameSaveButton.click()
+
     def expectDisplayNameSaveDisabled(self) -> None:
         expect(self.displayNameSaveButton).to_be_visible()
         expect(self.displayNameSaveButton).to_be_disabled()
 
     def expectDisplayNameSaveClickable(self) -> None:
+        # Clickability check only - does not save.
         self.displayNameSaveButton.click(trial=True)
-
-    def saveDisplayName(self) -> None:
-        self.displayNameSaveButton.click()
 
     def expectDisplayNameError(self, message: str) -> None:
         expect(self.page.get_by_text(message, exact=True)).to_be_visible()
 
     def expectSavedDisplayName(self, name: str) -> None:
+        """The name appears in both the profile card and the edit field."""
         profileName = self.page.locator('dt:text-is("Display name") + dd')
         expect(profileName).to_have_text(name)
         expect(self.displayNameField).to_have_value(name)
-
-    

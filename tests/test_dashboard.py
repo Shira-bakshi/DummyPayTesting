@@ -1,3 +1,5 @@
+"""Dashboard tests: the total balance matches the wallets, and the navigation links work."""
+
 from decimal import Decimal
 
 import pytest
@@ -20,6 +22,11 @@ def calculateTotalBalanceRange(
     displayCurrency: CURRENCY,
     balances: dict[CURRENCY, Decimal],
 ) -> tuple[Decimal, Decimal]:
+    """Calculate the range the total balance should fall within.
+
+    Each wallet is converted to the display currency using the rate shown on the page.
+    Rates are displayed rounded, so instead of one value we return (min, max) to allow for rounding.
+    """
     minimumTotal = maximumTotal = balances.get(displayCurrency, Decimal("0"))
     convertedBalances = []
 
@@ -82,7 +89,6 @@ def test_dashboardOpensNotifications(dashboard):
 def test_dashboardOpensRecentTransactions(dashboard):
     dashboard.openRecentTransactions()
     expect(dashboard.page).to_have_url(f"{FILE_PATH}history")
-
 
 @pytest.mark.smoke
 def test_dashboardSendMoney(dashboard):

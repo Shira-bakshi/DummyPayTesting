@@ -1,23 +1,31 @@
+"""Project-wide constants: app URL, currencies, tables and RPC function names."""
+
 from enum import StrEnum
 
 
+# Base URL of the DummyPay app (with a trailing /).
 FILE_PATH = "https://dummypay.vercel.app/"
 
-CONSTS: dict[str, str] = {
-    "alertMessage": "Incorrect email or password."
-}
 
 class CURRENCY(StrEnum):
-    USD = 'USD'
-    ILS = 'ILS'
-    GBP = 'GBP'
-    EUR = 'EUR'
+    """Currencies supported by the app."""
+
+    USD = "USD"
+    ILS = "ILS"
+    GBP = "GBP"
+    EUR = "EUR"
 
 
 class Tables(StrEnum):
-    WALLETS = 'wallets'
+    """Supabase tables read through REST."""
+
+    WALLETS = "wallets"
+
 
 class Functions(StrEnum):
-    LOOKUP_RECEPIENT = "lookup_recipient"
+    """Supabase RPC function names."""
+
+    LOOKUP_RECIPIENT = "lookup_recipient"
     CREATE_TRANSFER_QUOTE = "create_transfer_quote"
+    EXECUTE_TRANSFER = "execute_transfer"
     WALLET_SUMMARY = "get_wallet_summary"

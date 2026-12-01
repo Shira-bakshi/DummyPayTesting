@@ -1,8 +1,8 @@
 # DummyPay Software Test Description
 
-*STD  |  Version 1.0  |  November 26, 2026*
+*STD  |  Version 1.1  |  November 30, 2026*
 
-This document maps all 29 collected cases to their source files, inputs, steps, and expected results. Bracketed values are pytest parameter IDs. A run also includes a browser ID.
+This document maps all 47 collected cases to their source files, inputs, steps, and expected results. Bracketed values are pytest parameter IDs. Browser cases include a browser ID. The recipient API case is browser-independent.
 
 ## How to Use This Document
 
@@ -10,7 +10,22 @@ Set up the test environment using the README and STP. Prepare the data described
 
 ## Coverage and Traceability
 
-The suite covers login (3), dashboard (4), history (6), notifications (3), transfers (4), and settings (9). Both sign-in tests and the three dashboard navigation tests are Smoke tests. The remaining cases are Regression tests.
+Both sign-in tests and the three dashboard navigation tests are marked Smoke. The remaining cases in those modules and all History, Notifications, Send Money, Receive Money, and Settings cases are marked Regression. Wallets, Payment Cards, and Bank Accounts are unmarked.
+
+| Area | Page Object in `pages/` | Module in `tests/` | Cases |
+| --- | --- | --- | ---: |
+| Login | `loginPage.py` | `test_login.py` | 3 |
+| Dashboard | `dashboard.py` | `test_dashboard.py` | 4 |
+| History | `historyPage.py` | `test_history.py` | 6 |
+| Notifications | `notifications.py` | `test_notifications.py` | 3 |
+| Send Money | `sendMoney.py`, `dashboard.py`, `historyPage.py` | `test_sendMoney.py` | 4 |
+| Receive Money | API only | `test_receiveMoney.py` | 1 |
+| Settings | `settings.py` | `test_settings.py` | 9 |
+| Wallets | `pageWallets.py` | `test_wallets.py` | 5 |
+| Payment Cards | `paymentCardPage.py` | `test_payment_card.py` | 6 |
+| Bank Accounts | `bankAccountsPage.py` | `test_bank_accounts.py` | 6 |
+
+`pages/basePage.py` provides common browser operations.
 
 ## Login
 
@@ -34,7 +49,7 @@ Enter the test account email and password and select Sign in. The Main navigatio
 
 `test_forgotPassword`
 
-Select the password reset link. The expected destination is /forgot-password. The test is marked Skip.
+Select the password reset link. The expected destination is /forgot-password.
 
 ## Dashboard
 
@@ -108,11 +123,11 @@ Open the first row. Its title and amount appear in the details panel. Close the 
 
 Select GBP and then Clear. The count and rows are restored and filters return to their defaults. The test records an XFail if the results are restored but the GBP label remains.
 
-## Notifications and Transfers
+## Notifications
 
 `tests/test_notifications.py`
 
-Transfer cases are in test_sendMoney.py. Use dedicated sender and recipient accounts and an ILS wallet.
+Use an authenticated browser context.
 
 ### NTF-01  ·  Unread badge count
 
@@ -131,6 +146,12 @@ Record the total and unread counts in All. Unread shows only unread notification
 `test_markAllAsReadHidesUnreadBadge`
 
 If unread notifications exist, select Mark all as read. The badge disappears and no unread rows remain. The test skips when there are no unread notifications.
+
+## Send Money
+
+`tests/test_sendMoney.py`
+
+Use dedicated sender and recipient accounts and an ILS wallet.
 
 ### SND-01  ·  Unknown recipient
 
@@ -221,3 +242,56 @@ Enter !@ and select Save. Verify that the browser issues a write request contain
 `test_validDisplayNameReachesSaveRequest[maximum]`
 
 Enter 50 characters and select Save. Verify that the browser issues a write request containing the value and that the test blocks it. The original name appears after reopening the settings page.
+
+
+## Receive Money
+
+`tests/test_receiveMoney.py`
+
+| Case | Test | Steps and expected result |
+| --- | --- | --- |
+| RCV-01 | `test_recipientReceivesMoney` | Sign in as the configured recipient and read their single ILS wallet balance. Send ILS 10 from the sender. The response says completed and identifies the correct recipient, ILS currency, and 1,000 agorot. The recipient balance increases by exactly 1,000 agorot. |
+
+## Wallets
+
+`tests/test_wallets.py`
+
+Sign in through the browser and open Wallets. Use an account that can select EUR in the add dialog.
+
+| Case | Test | Steps and expected result |
+| --- | --- | --- |
+| WAL-01 | `test_check_button_menu` | Open Wallets. The Wallets navigation link has the active `bg-primary` class. |
+| WAL-02 | `test_check_header` | Open Wallets. The Wallets heading is visible. |
+| WAL-03 | `test_check_add_wallet` | Open Add Wallet and select EUR. The dialog title and Add Wallet button are visible. Cancel the dialog. |
+| WAL-04 | `test_currency_conversion` | Enter 100 in the conversion form. The displayed rate uses the selected currencies and the result equals 100 times the displayed rate, rounded half up to two decimals. |
+| WAL-05 | `test_exchange_rates` | Open Wallets. The Exchange rates heading is visible. |
+
+## Payment Cards
+
+`tests/test_payment_card.py`
+
+Use a disposable test account and simulated card details. The add-card case expects exactly one card before it starts.
+
+| Case | Test | Steps and expected result |
+| --- | --- | --- |
+| CRD-01 | `test_check_button_menu` | Open Payment Cards. Its navigation link has the active `bg-primary` class. |
+| CRD-02 | `test_check_header` | Open Payment Cards. The Payment Cards heading is visible. |
+| CRD-03 | `test_add_card` | Open the simulated card dialog and submit the Visa fixture with expiry 03/30. The card count increases by one. |
+| CRD-04 | `test_negative_add_card` | Submit the simulated card with expiry 03/26. The alert says the card has expired. Cancel the dialog. |
+| CRD-05 | `test_negative_invalid_card_number` | Enter 4111 as the card number and submit. The alert reports an invalid Visa number length. Cancel the dialog. |
+| CRD-06 | `test_remove_card` | Open a removal confirmation, check Cancel, then confirm removal. The count decreases by one. |
+
+## Bank Accounts
+
+`tests/test_bank_accounts.py`
+
+Sign in through the browser and configure the five simulated bank-account inputs listed in the README.
+
+| Case | Test | Steps and expected result |
+| --- | --- | --- |
+| BNK-01 | `test_check_button_menu` | Open Bank Accounts. Its navigation link has the active `bg-primary` class. |
+| BNK-02 | `test_check_header` | Open Bank Accounts. The Bank Accounts heading is visible. |
+| BNK-03 | `test_add_bank_account` | Open the simulated bank-account dialog, fill all configured fields, check Cancel is visible, then submit. The count increases by one. |
+| BNK-04 | `test_negative_add_bank_account_name` | Submit with a blank holder name and valid remaining fields. The alert requires a holder name of 2 to 100 characters. Cancel the dialog. |
+| BNK-05 | `test_negative_add_bank_account_iban` | Submit with IBAN `AS` and valid remaining fields. The alert reports an invalid IBAN format. Cancel the dialog. |
+| BNK-06 | `test_remove_account` | If the list is empty, first add a simulated account. Open the removal confirmation, check Cancel, then confirm removal. The count decreases by one. |

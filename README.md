@@ -1,26 +1,30 @@
 # DummyPayTesting
 
-Automated tests for DummyPay. The suite combines browser UI checks with Supabase API calls to verify money transfers and their appearance in transaction history.
+Automated tests for DummyPay. The suite combines browser UI checks with Supabase API calls to verify sign-in, dashboard, history, notifications, settings, wallets, simulated payment cards and bank accounts, and transfers from both sender and recipient perspectives.
 
 ## Test Documents and Results
 
 - [Software Test Plan (STP)](docs/STP.md)
 - [Software Test Description (STD)](docs/STD.md)
-- [Full HTML test report](reports/test-report.html). Browse all modules, filter by outcome, and inspect logs and screenshots. The report is available in the `test-output` CI artifact.
+- [Latest local HTML test report](reports/test-report.html). Each pytest run updates the report with results for the selected tests. Download CI reports from the `test-output` artifact.
 - [Firefox and WebKit smoke report](reports/cross-browser-smoke.html). Available locally after a cross-browser smoke run.
 
-The November 26, 2026 run used Chromium on Windows with Python 3.15. Of the 29 cases, 26 passed, 2 were skipped, and 1 was recorded as an expected failure (XFail). Password reset is marked Skip. The mark-as-read case skipped because there were no unread notifications. The history filter case recorded an XFail because the GBP label remained selected after clearing the filters.
+The historical November 26, 2026 run used Chromium on Windows with Python 3.15. Of the 29 cases, 26 passed, 2 were skipped, and 1 was recorded as an expected failure (XFail). Password reset was skipped in that run. The mark-as-read case skipped because there were no unread notifications. The history filter case recorded an XFail because the GBP label remained selected after clearing the filters.
 
-One browser collects 29 cases across six modules. There are 5 `smoke` and 24 `regression` cases, including parameterized inputs.
+Chromium collection yields 47 cases across 10 active modules, including 5 marked `smoke`, 25 marked `regression`, and 17 unmarked cases. The full-suite command includes all three groups. The recipient API test runs without a browser.
 
 | Module | Cases | Coverage |
 | --- | ---: | --- |
-| `test_login.py` | 3 | Valid and invalid sign-in, password reset navigation (marked Skip) |
+| `test_login.py` | 3 | Valid and invalid sign-in, password reset navigation |
 | `test_dashboard.py` | 4 | Total balance in the display currency, links to Send Money, history, and notifications |
 | `test_history.py` | 6 | Pagination, type and currency filters, empty state, details, and filter reset |
 | `test_notifications.py` | 3 | Unread badge count, filters, and marking all notifications as read |
 | `test_sendMoney.py` | 4 | Unknown recipient, invalid transfer quote amounts, and transfer visibility in history |
 | `test_settings.py` | 9 | Change and Save button states, display-name validation, save requests, and persistence after reload |
+| `test_receiveMoney.py` | 1 | Completed transfer and recipient ILS wallet balance increase |
+| `test_wallets.py` | 5 | Active navigation, page heading, add-wallet dialog, conversion, and exchange-rate section |
+| `test_payment_card.py` | 6 | Active navigation, page heading, simulated card addition and removal, expired card, and invalid Visa length |
+| `test_bank_accounts.py` | 6 | Active navigation, page heading, simulated account addition and removal, holder-name and IBAN validation |
 
 ## Technologies
 
@@ -39,7 +43,7 @@ One browser collects 29 cases across six modules. There are 5 `smoke` and 24 `re
 | Operating system | Browser | Project status |
 | --- | --- | --- |
 | Ubuntu Linux (`ubuntu-latest`) | Chromium | Configured in GitHub Actions |
-| Windows | Chromium | Full suite run locally. See the full report |
+| Windows | Chromium | See the local report for the latest execution |
 | Windows | Firefox and WebKit | All five smoke tests passed in each engine. Regression coverage remains unverified |
 | Linux and macOS | Firefox and WebKit | Available in Playwright subject to system requirements. Project compatibility remains unverified |
 | Windows, Linux, and macOS | Google Chrome and Microsoft Edge | Playwright channels are available for installed browsers. Project compatibility remains unverified |
@@ -72,11 +76,17 @@ TEST_USER_PASSWORD=
 SUPABASE_ANON_KEY=
 TEST_RECIPIENT_EMAIL=
 TEST_RECIPIENT_NAME=
+TEST_RECIPIENT_PASSWORD=
+NameUser=
+BankName=
+Country=
+Currency=
+IBANNum=
 ```
 
-The API module requires the first three variables at import time, even for `--collect-only`. Use an anon or publishable Supabase key. The transfer test requires the recipient email and exact display name. The application and API URLs are defined in `utilities/consts.py` and `utilities/backend/backendBase.py`. Git ignores `.env`.
+The backend helper requires the first three variables at import time, even for `--collect-only`. Use an anon or publishable Supabase key. Set the sender-side recipient email and exact display name, and supply the recipient password for the recipient-balance case. Set the five mixed-case bank variables to simulated account details accepted by the form, using the visible Country and Currency option labels. The application and API URLs are defined in `utilities/consts.py` and `utilities/backend/backendBase.py`. Git ignores `.env`.
 
-Prepare a dedicated sender with an ILS wallet holding at least ILS 10, an existing recipient, and transaction history with at least one sent ILS transaction and no GBP transactions. Seed more than 20 transactions to exercise navigation between pages. The mark-as-read test requires an unread notification. A full run sends ILS 10 to the test recipient and may mark notifications as read. The display-name persistence test attempts to restore the original name in a `finally` block. Run tests serially when they share an account.
+Prepare a dedicated sender with an ILS wallet holding at least ILS 20 available for two ILS 10 transfers, an existing recipient with exactly one ILS wallet, and transaction history with at least one sent ILS transaction and no GBP transactions. Seed more than 20 transactions to exercise navigation between pages. The mark-as-read test requires an unread notification. A full run can send two ILS 10 transfers, mark notifications as read, and add or remove simulated bank accounts and cards. Start with exactly one simulated payment card for the add-card case. Use disposable test records because removal can act on an existing record. The wallet dialog case requires EUR to be available for selection. The display-name persistence test attempts to restore the original name in a `finally` block. Run tests serially when they share an account.
 
 ## Running Tests and Generating Reports
 
@@ -85,10 +95,10 @@ python -m pytest --collect-only -q -o addopts=
 python -m pytest -m smoke
 python -m pytest -m regression
 python -m pytest tests/test_settings.py --headed
-python -m pytest --strict-markers --browser chromium --html=reports/test-report.html --self-contained-html
+python -m pytest --strict-markers --browser chromium
 ```
 
-The last command runs all modules and writes the standalone HTML report. Settings in `pytest.ini` retain failure screenshots, traces, and video under `test-results/`. To open a trace locally, run `python -m playwright show-trace PATH_TO_TRACE_ZIP`.
+The last command runs all cases, including the 17 unmarked cases. Each normal run writes a standalone report to `reports/test-report.html`, including when tests fail. A filtered run reports the selected cases. Use `--html=reports/another-run.html --self-contained-html` to keep a separate report. Collection with `--collect-only` leaves the default report untouched. Settings in `pytest.ini` retain failure screenshots, traces, and video under `test-results/`. To open a trace locally, run `python -m playwright show-trace PATH_TO_TRACE_ZIP`.
 
 Generate the optional settings-only report to view step screenshots. The existing presentation report generator uses Hebrew labels.
 
@@ -106,13 +116,13 @@ python -m pytest -m smoke --browser firefox --browser webkit --html=reports/cros
 
 ## Repository Structure
 
-- `tests/` contains the six test modules.
-- `pages/` contains Page Objects for UI actions and assertions.
+- `tests/` contains ten test modules.
+- `pages/` contains `basePage.py` and nine feature Page Objects mapped in the STD.
 - `utilities/backend/` contains sign-in, authenticated browser state, REST/RPC calls, and transfer helpers.
-- `conftest.py` and `pytest.ini` contain fixtures, markers, and run defaults.
+- `conftest.py` and `pytest.ini` contain fixtures, markers, and run defaults. Authenticated browser fixtures and API helpers reuse a per-account Supabase session cached in memory. Each browser case gets an isolated context that closes after the test. Login tests exercise the form directly.
 - `scripts/` contains the settings report generator.
 - `docs/` contains the test documents. `reports/` contains locally generated HTML reports.
 
 ## GitHub Actions
 
-The workflow in `.github/workflows/ci.yml` runs on pushes to `main`, pull requests from the same repository, and manual dispatch. The job excludes Dependabot. Define the five configuration variables as secrets in `myEnvironment`. Download `test-output` from the workflow run in the Actions tab. Reports and screenshots may contain test account information, so Git ignores `reports/`.
+The workflow in `.github/workflows/ci.yml` runs on pushes to `main`, pull requests from the same repository, and manual dispatch. The job excludes Dependabot. Define the eleven configuration variables as secrets in `myEnvironment`. The workflow maps `NAMEUSER`, `BANKNAME`, `COUNTRY`, `CURRENCY`, and `IBANNUM` to the mixed-case variables used by the tests. Download `test-output` from the workflow run in the Actions tab. Reports and screenshots may contain test account information. Keep locally generated reports out of commits.

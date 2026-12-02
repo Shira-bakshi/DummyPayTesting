@@ -10,7 +10,7 @@ Login and dashboard coverage includes valid and invalid sign-in, conversion of w
 
 History and notification coverage includes pagination, filters, transaction details, the unread count, and marking notifications as read.
 
-Transfer and settings coverage includes recipient lookup, API rejection of invalid transfer amounts, transfers in history, display-name validation and persistence, and availability of the currency change button. The recipient API case checks transaction completion and the exact increase in the recipient?s ILS wallet.
+Transfer and settings coverage includes recipient lookup, API rejection of invalid transfer amounts, transfers in history, display-name validation and persistence, and availability of the currency change button. The recipient API case checks transaction completion and the exact increase in the recipient's ILS wallet.
 
 Wallet coverage includes navigation, the add-wallet dialog through cancellation, the conversion calculator, and the exchange-rates heading. Bank Accounts and Payment Cards coverage includes navigation, adding and removing simulated records, and validation of invalid input.
 
@@ -42,7 +42,7 @@ Playwright can use installed Chrome and Edge channels. WebKit provides engine co
 
 ### Entry Criteria and Test Data
 
-Install the project dependencies and browser, verify access to the application and Supabase, and configure the eleven variables listed in the README. The sender needs an ILS wallet with at least ILS 20 available for both transfers. The recipient needs exactly one ILS wallet, a working sign-in, and a display name that matches the configured value. Prepare the five simulated bank-account inputs, exactly one simulated payment card at the start of the add-card case, and an account on which EUR is available in Add Wallet.
+Install the project dependencies and browser, verify access to the application and Supabase, and configure the fourteen variables listed in the README. The sender needs an ILS wallet with at least ILS 20 available for both transfers. The recipient needs exactly one ILS wallet, a working sign-in, and a display name that matches the configured value. Prepare the five simulated bank-account inputs, the three simulated card inputs, at least one existing bank account for the negative bank-account cases, and an account on which EUR is available in Add Wallet.
 
 Seed history with at least one sent ILS transaction and no GBP transactions. More than 20 transactions are needed to exercise navigation between pages. The mark-as-read test requires at least one unread notification.
 
@@ -52,6 +52,10 @@ Run the suite serially with a dedicated test account. The two transfer tests cre
 
 Run Smoke for a focused check. For full execution, run without a marker filter and retain the pytest-html report. Review screenshots, video, and traces when available for failures.
 
-A run is ready for sign-off when all active tests pass and every Skip or XFail has a documented reason. Record setup errors separately from functional failures. After a fix, rerun the affected scenario and test group.
+A run is ready for sign-off when all active tests pass, every Skip has a documented reason, and every XFail links to an open GitHub Issue. Record setup errors separately from functional failures. After a fix, rerun the affected scenario and test group, remove the XFail, and close the issue.
 
-Clearing history filters can restore the transaction results while leaving the GBP label selected. The relevant test classifies that specific outcome as XFail.
+### Defect Tracking
+
+The pytest plugin `utilities/bugTracker.py` opens a GitHub Issue labeled `automated-bug` for each assertion failure and XFAIL, or reuses the open issue for the same test, and adds the link to the XFAIL reason, the console, and the HTML report. Setup errors, timeouts, and other non-assertion exceptions do not open issues. A closed issue is not reused, so a regression opens a new one. CI provides the token. Local runs need `GITHUB_TOKEN` to open issues. Disable the plugin with `--no-github-issues` or `GITHUB_ISSUES=0`.
+
+Clearing history filters can restore the transaction results while leaving the GBP label selected. The relevant test classifies that specific outcome as XFail and links it to its GitHub Issue.

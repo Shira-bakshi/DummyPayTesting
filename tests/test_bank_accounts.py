@@ -81,7 +81,7 @@ def test_add_bank_account(bank_accounts_page):
     print(f"Accounts count increased from {initial_count} to {initial_count + 1}")
 
 
-def test_negtive_add_bank_account_name(bank_accounts_page):
+def test_negative_add_bank_account_name(bank_accounts_page):
     bank_accounts_page.page.wait_for_load_state("networkidle")
 
     accounts = bank_accounts_page.get_bank_accounts()
@@ -109,7 +109,7 @@ def test_negtive_add_bank_account_name(bank_accounts_page):
     
 
 
-def test_negtive_add_bank_account_iban(bank_accounts_page):
+def test_negative_add_bank_account_iban(bank_accounts_page):
     bank_accounts_page.page.wait_for_load_state("networkidle")
 
     accounts = bank_accounts_page.get_bank_accounts()

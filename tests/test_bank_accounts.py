@@ -38,7 +38,7 @@ def test_add_bank_account(bank_accounts_page):
 
     # Get account data from .env
     bank_name = os.getenv("BankName")
-    account_name = os.getenv("NameUser")
+    account_name = os.getenv("NAMEUSER")
     iban = os.getenv("IBANNum")
     country = os.getenv("Country")
     currency = os.getenv("Currency")

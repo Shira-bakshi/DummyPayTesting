@@ -6,10 +6,10 @@ import pytest
 from playwright.sync_api import expect
 
 # Test Visa card. Its number ends in 1111, which is the card clickRemoveCard removes.
-CARDHOLDER = os.getenv("NameUser")
-VALID_CARD_NUMBER = os.getenv("CardNumber")
-VALID_EXPIRY = os.getenv("Expiry")
-CVV = os.getenv("Cvv")
+CARDHOLDER = os.getenv("NAMEUSER")
+VALID_CARD_NUMBER = os.getenv("CARDNUMBER")
+VALID_EXPIRY = os.getenv("EXPIRY")
+CVV = os.getenv("CVV")
 
 
 def fill_card_details(payment_cards_page, *, number=VALID_CARD_NUMBER, expiry=VALID_EXPIRY):

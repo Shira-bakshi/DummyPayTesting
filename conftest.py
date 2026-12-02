@@ -4,6 +4,8 @@ Most fixtures build on an already signed-in browser (authenticatedPage),
 so tests don't have to go through the sign-in form every time.
 """
 
+import os
+import webbrowser
 from pathlib import Path
 
 import pytest
@@ -19,6 +21,9 @@ from pages.paymentCardPage import PaymentCard
 from pages.sendMoney import SendMoneyPage
 from pages.settings import SettingsPage
 from utilities.backend.browserAuth import createAuthStorageState
+
+# Opens GitHub Issues for bugs and links them to XFAIL results (see utilities/bugTracker.py).
+pytest_plugins = ["utilities.bugTracker"]
 
 
 # ---------- HTML report and console output ----------
@@ -36,6 +41,33 @@ def pytest_configure(config):
 
     stylesheet = str(project_root / "scripts" / "test-report.css")
     config.option.css = [stylesheet, *config.option.css]
+
+
+def pytest_addoption(parser):
+    parser.addoption(
+        "--no-open-report", action="store_true", default=False,
+        help="Don't open the HTML report in the browser when the run ends.",
+    )
+
+
+def pytest_unconfigure(config):
+    """Open the HTML report in the default browser at the end of a local run.
+
+    pytest-html writes the report before this hook runs. Skipped in CI
+    (the CI variable is set there), on xdist workers, with --collect-only
+    and with --no-open-report.
+    """
+    reportPath = getattr(config.option, "htmlpath", None)
+    if (
+        not reportPath
+        or config.option.collectonly
+        or config.getoption("--no-open-report")
+        or os.environ.get("CI")
+        or hasattr(config, "workerinput")
+        or not Path(reportPath).is_file()
+    ):
+        return
+    webbrowser.open(Path(reportPath).resolve().as_uri())
 
 
 @pytest.hookimpl(optionalhook=True)

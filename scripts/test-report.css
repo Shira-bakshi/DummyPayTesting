@@ -184,3 +184,15 @@ body > .summary > .summary__data > h2 {
   .controls .collapse, .controls .filters input { display: none; }
   .summary__data { box-shadow: none; break-inside: avoid; }
 }
+
+/* Link to the GitHub Issue opened for a bug (utilities/bugTracker.py) */
+.github-issue-link {
+  margin: 8px 0;
+  padding: 10px 14px;
+  border-left: 4px solid #d73a4a;
+  border-radius: 6px;
+  background: #fff5f5;
+  font-weight: 600;
+}
+.github-issue-link a { color: #0969da; text-decoration: underline; }
+.github-issue-link a:hover { color: #d73a4a; }

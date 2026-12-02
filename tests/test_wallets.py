@@ -3,7 +3,7 @@ import re
 from playwright.sync_api import expect
 
 
-def test_check_button_menu(wallets_page):
+def test_checkButtonMenu(wallets_page):
 
     button = wallets_page.get_wallets_link()
     # מחלקת bg-primary אחראית לצבע רגע לראות שזה קיים בכפתור ומכך הכפתור מוגדש

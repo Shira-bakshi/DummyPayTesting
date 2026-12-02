@@ -61,9 +61,8 @@ class BankAccounts(BasePage):
         btn.click()
         
     def get_bank_accounts(self):
-        return self.page.get_by_test_id("bank-account-item")
-
-
+        return self.page.get_by_role("listitem")
+    
     def clickRemoveAccount(self):
         account = self.get_bank_accounts().first
         button = account.get_by_role("button", name=re.compile("Remove"))
@@ -82,8 +81,15 @@ class BankAccounts(BasePage):
         return self.page.get_by_role("alert")
 
 
-# קבלת כסף :
-# get_by_role("button", name="Mark as read")
-# get_by_role("button", name="View transaction")
-# get_by_test_id("incoming-amount") סכום הכסף שהתקבל
-# get_by_role("heading", name="Payment received")
+# בדיקת על רשימת החשבונות
+    def get_empty_state_message(self):
+        return self.page.get_by_text("No bank accounts yet", exact=True)
+
+    def get_account_count(self):
+        return self.get_bank_accounts().count()
+
+    def get_account_by_last_digits(self, last_digits):
+        return self.get_bank_accounts().filter(
+            has_text=last_digits
+        )
+

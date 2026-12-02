@@ -1,13 +1,17 @@
-from playwright.sync_api import expect, Page
+"""Bank Accounts page: adding and removing simulated bank accounts."""
+
 import re
+
+from playwright.sync_api import expect
+
 from pages.basePage import BasePage
 
+
 class BankAccounts(BasePage):
-    def __init__(self, page: Page):
-        super().__init__(page)
 
     def open(self) -> None:
-        self.page.get_by_role("link", name="Bank Accounts").click()
+        """Open via the menu link (tests also check that the link is marked active)."""
+        self.get_bank_accounts_link().click()
 
     def get_bank_accounts_link(self):
         return self.page.get_by_role("link", name="Bank Accounts")
@@ -80,6 +84,7 @@ class BankAccounts(BasePage):
     def get_alert(self):
         return self.page.get_by_role("alert")
 
+    # ---------- Add account ----------
 
 # בדיקת על רשימת החשבונות
     def get_empty_state_message(self):

@@ -1,47 +1,77 @@
+"""Shared pytest setup: the HTML report and fixtures that open each app page.
+
+Most fixtures build on an already signed-in browser (authenticatedPage),
+so tests don't have to go through the sign-in form every time.
+"""
+
+from pathlib import Path
+
 import pytest
-import os
-import re
-from playwright.sync_api import Page,expect
-from pages.historyPage import historyPage
-from pages.pageWallets import WalletsPage
-from pages.paymentCardPage import PaymentCard
+from playwright.sync_api import Page
+
 from pages.bankAccountsPage import BankAccounts
 from pages.dashboard import DashboardPage
+from pages.historyPage import historyPage
 from pages.loginPage import LoginPage
 from pages.notifications import NotificationsPage
+from pages.pageWallets import WalletsPage
+from pages.paymentCardPage import PaymentCard
 from pages.sendMoney import SendMoneyPage
 from pages.settings import SettingsPage
 from utilities.backend.browserAuth import createAuthStorageState
 
 
+# ---------- HTML report and console output ----------
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_configure(config):
+    """Write the HTML report to reports/test-report.html (unless --html is given) and add our stylesheet."""
+    if config.option.collectonly or not config.pluginmanager.hasplugin("html"):
+        return
+
+    project_root = Path(__file__).resolve().parent
+    if not config.option.htmlpath:
+        config.option.htmlpath = str(project_root / "reports" / "test-report.html")
+        config.option.self_contained_html = True
+
+    stylesheet = str(project_root / "scripts" / "test-report.css")
+    config.option.css = [stylesheet, *config.option.css]
+
+
+@pytest.hookimpl(optionalhook=True)
+def pytest_html_report_title(report):
+    report.title = "DummyPay | Test Report"
+
+
 def pytest_runtest_logstart(nodeid: str) -> None:
+    """Print each test name before it runs, so the output is easy to follow."""
     print(f"\n[TEST] {nodeid}", flush=True)
 
 
-# @pytest.fixture(scope="session")
-# def base_url(pytestconfig):
-#     # Compatibility with pytest 9.2 for the pytest-playwright fallback fixture.
-#     return pytestconfig.getoption("--base-url") or pytestconfig.getini("base_url") or None
+@pytest.fixture(scope="session")
+def base_url(pytestconfig):
+    # Overrides the pytest-playwright fixture for compatibility with pytest 9.2.
+    return pytestconfig.getoption("--base-url") or pytestconfig.getini("base_url") or None
 
+
+# ---------- Sign-in ----------
 
 @pytest.fixture
 def loginPage(page: Page) -> LoginPage:
+    """The sign-in page in a signed-out browser, for testing the sign-in form itself."""
     print("[SETUP] Opening sign-in form for the UI login test.", flush=True)
     return LoginPage(page)
 
 
 @pytest.fixture
 def authenticatedPage(new_context) -> Page:
-    print("[SETUP] Signing in through the API.", flush=True)
+    """A page in a signed-in browser: the session is created via the API and injected into localStorage."""
+    print("[SETUP] Loading API authentication state.", flush=True)
     context = new_context(storage_state=createAuthStorageState())
     return context.new_page()
 
-@pytest.fixture
-def sendMoneyPage(authenticatedPage: Page) -> SendMoneyPage:
-    print("[SETUP] Opening Send Money.", flush=True)
-    sendMoney = SendMoneyPage(authenticatedPage)
-    sendMoney.open()
-    return sendMoney
+
+# ---------- Pages opened by URL ----------
 
 @pytest.fixture
 def dashboard(authenticatedPage: Page) -> DashboardPage:
@@ -52,11 +82,20 @@ def dashboard(authenticatedPage: Page) -> DashboardPage:
 
 
 @pytest.fixture
-def settings(authenticatedPage: Page) -> SettingsPage:
-    print("[SETUP] Opening Profile & Settings.", flush=True)
-    settingsPage = SettingsPage(authenticatedPage)
-    settingsPage.open()
-    return settingsPage
+def sendMoneyPage(authenticatedPage: Page) -> SendMoneyPage:
+    print("[SETUP] Opening Send Money.", flush=True)
+    sendMoney = SendMoneyPage(authenticatedPage)
+    sendMoney.open()
+    return sendMoney
+
+
+@pytest.fixture
+def history(authenticatedPage: Page) -> historyPage:
+    print("[SETUP] Opening Transaction History.", flush=True)
+    historyView = historyPage(authenticatedPage)
+    historyView.open()
+    return historyView
+
 
 @pytest.fixture
 def notifications(authenticatedPage: Page) -> NotificationsPage:
@@ -66,56 +105,35 @@ def notifications(authenticatedPage: Page) -> NotificationsPage:
     return notificationPage
 
 
+@pytest.fixture
+def settings(authenticatedPage: Page) -> SettingsPage:
+    print("[SETUP] Opening Profile & Settings.", flush=True)
+    settingsPage = SettingsPage(authenticatedPage)
+    settingsPage.open()
+    return settingsPage
 
-@pytest.fixture(scope="session")
-def base_url(pytestconfig):
-    return (
-        pytestconfig.getoption("--base-url")
-        or pytestconfig.getini("base_url")
-        or None
-    )
+
+# ---------- Pages opened from the menu (starting at the Dashboard) ----------
 
 @pytest.fixture
-def signed_in_page(browser, browser_context_args, request):
-    context = browser.new_context(**browser_context_args)
-    request.addfinalizer(context.close)
-    page = context.new_page()
-    login = LoginPage(page)
-    login.fillEmail(os.getenv("TEST_USER_EMAIL"))
-    login.fillPassword(os.getenv("TEST_USER_PASSWORD"))
-    login.clickSignInButton()
-    expect(
-        page.get_by_role("navigation", name="Main")
-    ).to_be_visible()
-    return page
-    
-
-@pytest.fixture
-def wallets_page(signed_in_page):
-    wallets = WalletsPage(signed_in_page)
+def wallets_page(dashboard: DashboardPage) -> WalletsPage:
+    print("[SETUP] Opening Wallets from the menu.", flush=True)
+    wallets = WalletsPage(dashboard.page)
     wallets.open()
     return wallets
 
+
 @pytest.fixture
-def payment_cards_page(signed_in_page):
-    paymentCards = PaymentCard(signed_in_page)
+def payment_cards_page(dashboard: DashboardPage) -> PaymentCard:
+    print("[SETUP] Opening Payment Cards from the menu.", flush=True)
+    paymentCards = PaymentCard(dashboard.page)
     paymentCards.open()
     return paymentCards
 
 
 @pytest.fixture
-def bank_accounts_page(signed_in_page):
-    bankAccounts = BankAccounts(signed_in_page)
+def bank_accounts_page(dashboard: DashboardPage) -> BankAccounts:
+    print("[SETUP] Opening Bank Accounts from the menu.", flush=True)
+    bankAccounts = BankAccounts(dashboard.page)
     bankAccounts.open()
     return bankAccounts
-
-
-@pytest.fixture
-def history(authenticatedPage):
-    print("[SETUP] Opening Transaction History.", flush=True)
-
-    history = historyPage(authenticatedPage)
-    history.open()
-
-    return history
-

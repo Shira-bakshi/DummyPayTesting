@@ -1,81 +1,44 @@
+"""API-only test (no browser): the recipient receives the money sent to them."""
 
 import os
+
 import pytest
-from utilities.backend.backendBase import EMAIL, PASSWORD, rpc, signIn, table
-from utilities.backend.transaction_api import sendFunds
-from utilities.consts import CURRENCY, Tables
 
-
-
-# שליפת יתרה של הנמען 
-def getRecipientIlsBalance(recipientId, email, password):
-
-    wallets = table(
-        Tables.WALLETS,
-        {
-            "user_id": f"eq.{recipientId}",
-            "currency": f"eq.{CURRENCY.ILS}"
-        },
-        email=email,
-        password=password
-    ).json()
-    assert len(wallets) == 1, "Expected one ILS wallet for recipient"
-
-    return wallets[0]["balance_minor"]
+from utilities.backend.backendBase import signIn
+from utilities.backend.transaction_api import getIlsBalanceMinor, sendFunds
+from utilities.consts import CURRENCY
 
 
 @pytest.mark.regression
 def test_recipientReceivesMoney():
-
-    # Arrange
+    # Arrange - recipient details and their balance before the transfer
     recipientEmail = os.getenv("TEST_RECIPIENT_EMAIL")
     recipientPassword = os.getenv("TEST_RECIPIENT_PASSWORD")
-
     assert recipientEmail, "Missing TEST_RECIPIENT_EMAIL"
     assert recipientPassword, "Missing TEST_RECIPIENT_PASSWORD"
 
-    # Get recipient ID
-    recipientSession = signIn(recipientEmail, recipientPassword)
-    recipientId = recipientSession["user"]["id"]
-
+    recipientId = signIn(recipientEmail, recipientPassword)["user"]["id"]
     amountIls = 10
-    amountMinor = amountIls * 100
+    amountMinor = amountIls * 100  # the API works in agorot
 
-    # Get recipient balance before transfer
-    balanceBefore = getRecipientIlsBalance(
-        recipientId,
-        recipientEmail,
-        recipientPassword
-    )
+    # Read the balance as the recipient, because users can only see their own wallets.
+    balanceBefore = getIlsBalanceMinor(recipientId, recipientEmail, recipientPassword)
+    print(f"[CHECK] Recipient ILS balance before: {balanceBefore} agorot.")
 
-    # Act - Send money from Shira to Naama
-    transaction = sendFunds(
-        userMail=recipientEmail,
-        amount=amountMinor,
-        currency=CURRENCY.ILS
-    )
+    # Act - the sender (default user) sends to the recipient
+    transaction = sendFunds(userMail=recipientEmail, amount=amountMinor, currency=CURRENCY.ILS)
 
-    # Assert - Verify transaction response
+    # Assert - the transfer completed and reached the right recipient with the right amount
     assert transaction["status"] == "completed"
     assert transaction["recipient_user_id"] == recipientId
     assert transaction["receiving_amount_minor"] == amountMinor
     assert transaction["receiving_currency"] == CURRENCY.ILS
+    print(f"[API] Sent ₪{amountIls:.2f}, status: {transaction['status']}")
 
-    # Get recipient balance after transfer
-    balanceAfter = getRecipientIlsBalance(
-        recipientId,
-        recipientEmail,
-        recipientPassword
-    )
-
-    # Verify recipient received the money
+    # Assert - the recipient's balance grew by exactly the transfer amount
+    balanceAfter = getIlsBalanceMinor(recipientId, recipientEmail, recipientPassword)
     assert balanceAfter == balanceBefore + amountMinor, (
-        f"Expected balance {balanceBefore + amountMinor}, "
-        f"but got {balanceAfter}"
+        f"Expected balance {balanceBefore + amountMinor}, but got {balanceAfter}"
     )
 
-    print(
-        f"\nNaama received ₪{amountIls:.2f} successfully. "
-        f"Balance before: {balanceBefore}, "
-        f"Balance after: {balanceAfter}"
-    )
+    print(f"[OK] Recipient balance: {balanceBefore} -> {balanceAfter} agorot (+{amountMinor}).")

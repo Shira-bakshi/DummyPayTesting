@@ -13,6 +13,7 @@ class PaymentCard(BasePage):
         """Open via the menu link (tests also check that the link is marked active)."""
         self.get_payment_cards_link().click()
 
+# 
     def get_payment_cards_link(self):
         return self.page.get_by_role("link", name="Payment Cards")
 
@@ -70,3 +71,19 @@ class PaymentCard(BasePage):
     def clickRemove(self):
         """Confirm the removal in the confirmation dialog."""
         self.page.get_by_role("button", name="Remove").click()
+
+
+
+    # Get all payment cards
+    def get_cards(self):
+        return self.page.locator('div[class*="aspect-[1.586]"]')
+
+
+# Get the number of payment cards
+    def get_cards_count(self):
+        return self.get_cards().count()
+ 
+
+    # Get the empty state message
+    def get_empty_state_message(self):
+        return self.page.get_by_text("No cards yet", exact=True)

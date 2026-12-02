@@ -6,6 +6,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from playwright.sync_api import expect
 
 
+
 def test_check_button_menu(wallets_page):
     # The active page's menu link gets the bg-primary class (highlighted background).
     expect(wallets_page.get_wallets_link()).to_have_class(re.compile(r"\bbg-primary\b"))

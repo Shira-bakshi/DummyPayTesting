@@ -5,6 +5,7 @@ import re
 import pytest
 from playwright.sync_api import expect
 
+from utilities.bugTracker import xfailKnownBug
 from utilities.consts import CURRENCY
 
 # Number of transactions shown per page.
@@ -115,12 +116,12 @@ def test_historyClearResetsFilterLabels(history):
     assert history.getTransactionCount() == totalCount
 
     # Known bug: Clear resets the results but the currency label stays on GBP.
-    # In that case the test is marked xfail (expected failure) instead of failing.
+    # Only that exact symptom becomes XFAIL, linked to its GitHub Issue (opened if needed).
     try:
         history.expectDefaultFilters()
     except AssertionError:
         if history.currencyDropdown.inner_text().strip() == CURRENCY.GBP.value:
             print("[BUG] Results were reset, but the Currency label still shows GBP.")
-            pytest.xfail("Clear restores transaction results but leaves the GBP label selected.")
+            xfailKnownBug("History: Clear restores transaction results but leaves the GBP currency label selected")
         raise
 

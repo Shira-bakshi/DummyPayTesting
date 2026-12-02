@@ -121,7 +121,7 @@ Open the first row. Its title and amount appear in the details panel. Close the 
 
 `test_historyClearResetsFilterLabels`
 
-Select GBP and then Clear. The count and rows are restored and filters return to their defaults. The test records an XFail if the results are restored but the GBP label remains.
+Select GBP and then Clear. The count and rows are restored and filters return to their defaults. The test records an XFail if the results are restored but the GBP label remains. The XFail reason links to the open GitHub Issue for this bug, which `xfailKnownBug` opens if none exists.
 
 ## Notifications
 
@@ -270,28 +270,28 @@ Sign in through the browser and open Wallets. Use an account that can select EUR
 
 `tests/test_payment_card.py`
 
-Use a disposable test account and simulated card details. The add-card case expects exactly one card before it starts.
+Use a disposable test account and the simulated card variables listed in the README (`NAMEUSER`, `CARDNUMBER`, `EXPIRY`, `CVV`). The add-card case works with any starting number of cards.
 
 | Case | Test | Steps and expected result |
 | --- | --- | --- |
 | CRD-01 | `test_check_button_menu` | Open Payment Cards. Its navigation link has the active `bg-primary` class. |
 | CRD-02 | `test_check_header` | Open Payment Cards. The Payment Cards heading is visible. |
-| CRD-03 | `test_add_card` | Open the simulated card dialog and submit the Visa fixture with expiry 03/30. The card count increases by one. |
-| CRD-04 | `test_negative_add_card` | Submit the simulated card with expiry 03/26. The alert says the card has expired. Cancel the dialog. |
-| CRD-05 | `test_negative_invalid_card_number` | Enter 4111 as the card number and submit. The alert reports an invalid Visa number length. Cancel the dialog. |
-| CRD-06 | `test_remove_card` | Open a removal confirmation, check Cancel, then confirm removal. The count decreases by one. |
+| CRD-03 | `test_add_card` | Check the empty-state message or the first card. Open the simulated card dialog and submit Visa 4111 1111 1111 1111, expiry 03/30, CVV 737 (fixed in the test). The card count increases by one. |
+| CRD-04 | `test_negative_add_card` | Submit the configured card with expiry 03/26. The alert says the card has expired. Cancel the dialog. The card count is unchanged. |
+| CRD-05 | `test_negative_invalid_card_number` | Submit the configured card with number 4111. The alert reports an invalid Visa number length. Cancel the dialog. The card count is unchanged. |
+| CRD-06 | `test_remove_card` | Skip if there are no cards. Open the removal confirmation for a card ending in 1111, check Cancel, then confirm removal. The count decreases by one. |
 
 ## Bank Accounts
 
 `tests/test_bank_accounts.py`
 
-Sign in through the browser and configure the five simulated bank-account inputs listed in the README.
+Sign in through the browser and configure the five simulated bank-account inputs listed in the README (`NAMEUSER`, `BankName`, `Country`, `Currency`, `IBANNum`). BNK-04 and BNK-05 need at least one existing account.
 
 | Case | Test | Steps and expected result |
 | --- | --- | --- |
 | BNK-01 | `test_check_button_menu` | Open Bank Accounts. Its navigation link has the active `bg-primary` class. |
 | BNK-02 | `test_check_header` | Open Bank Accounts. The Bank Accounts heading is visible. |
-| BNK-03 | `test_add_bank_account` | Open the simulated bank-account dialog, fill all configured fields, check Cancel is visible, then submit. The count increases by one. |
-| BNK-04 | `test_negative_add_bank_account_name` | Submit with a blank holder name and valid remaining fields. The alert requires a holder name of 2 to 100 characters. Cancel the dialog. |
-| BNK-05 | `test_negative_add_bank_account_iban` | Submit with IBAN `AS` and valid remaining fields. The alert reports an invalid IBAN format. Cancel the dialog. |
-| BNK-06 | `test_remove_account` | If the list is empty, first add a simulated account. Open the removal confirmation, check Cancel, then confirm removal. The count decreases by one. |
+| BNK-03 | `test_add_bank_account` | Check the empty-state message or the first account. Open the simulated bank-account dialog, fill all configured fields, then submit. The count increases by one, and the new account shows the bank name and the last four IBAN digits. |
+| BNK-04 | `test_negative_add_bank_account_name` | Submit with a blank holder name and valid remaining fields. The alert requires a holder name of 2 to 100 characters. Cancel the dialog. The count is unchanged. |
+| BNK-05 | `test_negative_add_bank_account_iban` | Submit with IBAN `AS` and valid remaining fields. The alert reports an invalid IBAN format. Cancel the dialog. The count is unchanged. |
+| BNK-06 | `test_remove_account` | Skip if the list is empty. Open the removal confirmation for the first account, check Cancel, then confirm removal. The count decreases by one. |

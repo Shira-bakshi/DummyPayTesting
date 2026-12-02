@@ -118,7 +118,7 @@ def test_negtive_add_bank_account_iban(bank_accounts_page):
     initial_count = accounts.count()
     print(f"Initial accounts count: {initial_count}")
     bank_accounts_page.clickAddBankAccount()
-    bank_accounts_page.fill_account_name(os.getenv("NameUser"))
+    bank_accounts_page.fill_account_name(os.getenv("NAMEUSER"))
     bank_accounts_page.fill_bank_name(os.getenv("BankName"))
     bank_accounts_page.fill_country(os.getenv("Country"))
     bank_accounts_page.fill_currency(os.getenv("Currency"))

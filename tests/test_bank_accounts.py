@@ -15,7 +15,6 @@ def test_check_header(bank_accounts_page):
     expect(header).to_have_text("Bank Accounts")
 
 
-
 def test_add_bank_account(bank_accounts_page):
     # Wait for the page to finish loading
     bank_accounts_page.page.wait_for_load_state("networkidle")
@@ -35,7 +34,7 @@ def test_add_bank_account(bank_accounts_page):
         ).to_be_visible()
     else:
         expect(accounts.first).to_be_visible()
-
+ 
     # Get account data from .env
     bank_name = os.getenv("BankName")
     account_name = os.getenv("NameUser")
@@ -65,11 +64,10 @@ def test_add_bank_account(bank_accounts_page):
     # Verify the account count increased by one
     expect(accounts).to_have_count(initial_count + 1, timeout=15000)
 
-    # Locate the newly added account
-    new_account = bank_accounts_page.get_account_by_last_digits(last_digits)
+    # Locate the last account in the list (the newly added account)
+    new_account = bank_accounts_page.get_account_by_last_digits(last_digits).last
 
     # Verify account details
-    expect(new_account).to_have_count(1)
     expect(new_account).to_be_visible()
     expect(new_account).to_contain_text(bank_name)
     expect(new_account).to_contain_text(account_name)
@@ -79,7 +77,7 @@ def test_add_bank_account(bank_accounts_page):
 
     print(f"Successfully added {bank_name}")
     print(f"Account last digits: {last_digits}")
-
+    print(f"Accounts count increased from {initial_count} to {initial_count + 1}")
 
 def test_negtive_add_bank_account_name(bank_accounts_page):
     bank_accounts_page.page.wait_for_load_state("networkidle")

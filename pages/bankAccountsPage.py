@@ -59,7 +59,7 @@ class BankAccounts(BasePage):
         btn = self.page.get_by_role("button", name="Add bank account").last
         expect(btn).to_be_enabled()
         btn.click()
-        
+
     def get_bank_accounts(self):
         return self.page.get_by_role("listitem")
     
@@ -91,5 +91,5 @@ class BankAccounts(BasePage):
     def get_account_by_last_digits(self, last_digits):
         return self.get_bank_accounts().filter(
             has_text=last_digits
-        )
+        ) 
 

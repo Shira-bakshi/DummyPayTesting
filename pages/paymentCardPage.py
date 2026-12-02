@@ -109,7 +109,7 @@ class PaymentCard(BasePage):
 # Get the number of payment cards
     def get_cards_count(self):
         return self.get_cards().count()
-
+ 
 
     # Get the empty state message
     def get_empty_state_message(self):

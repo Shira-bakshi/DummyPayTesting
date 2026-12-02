@@ -99,7 +99,7 @@ def test_remove_card(payment_cards_page):
     # Wait until the page is loaded
     expect(payment_cards_page.get_header()).to_be_visible()
 
-    # Get the initial cards count
+    # Get the initial cards count 
     cards = payment_cards_page.get_cards()
     initial_count = payment_cards_page.get_cards_count()
     print(f"Initial cards count: {initial_count}")
